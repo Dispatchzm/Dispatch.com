@@ -17,15 +17,9 @@ DISPATCH WEBSITE - GITHUB PAGES UPLOAD
    b. Build > Authentication > Get started > turn on Email/Password.
    c. Project settings > add a Web app > copy its config into firebase-config.js
    d. Authentication > Settings > Authorized domains > add YOUR-USERNAME.github.io
-   e. Build > Firestore Database > create, then use these rules:
-        rules_version = '2';
-        service cloud.firestore {
-          match /databases/{db}/documents {
-            match /users/{uid} {
-              allow read, write: if request.auth != null && request.auth.uid == uid;
-            }
-          }
-        }
+   e. Build > Firestore Database > create it (choose Johannesburg if offered).
+      Open the Rules tab, DELETE everything in the box, paste the rules in
+      step 6 below, and click Publish.
 
    Pages that need login: load-dispatch, loads-local, loads-outside, load-details,
    list-your-truck, truck-sourcing and all truck-*.html pages.
@@ -66,4 +60,23 @@ FILES
    news.html, news-data.js ...................... News page
    tolls-data.js, trip-logic.js ................ maps calculations
    auth.js, guard.js, firebase-config.js ....... login system
-   images/dispatch-truck.jpg ................... truck photo (booking page header)
+   images/dispatch-truck.jpg, logo.png ......... pictures
+   data-source.js, site-data.js ................ lets the public pages read the database
+
+6. ADMIN PANEL (separate website - see dispatch-admin.zip)
+   The admin panel is NOT part of this site. It is its own website with its own
+   GitHub repository and address, so nothing of it sits in your public files.
+   Follow the README inside dispatch-admin.zip to set it up.
+
+   This public site reads loads, trucks and news from the database once you
+   have clicked "Import current website data" in the admin. Until then it uses
+   the built-in files (loads-data.js, trucks-data.js, news-data.js), so
+   nothing breaks.
+
+   IMPORTANT: Firestore needs the rules from the admin README (they let drivers
+   read loads and trucks, let only admins change anything, and keep revenue
+   private). Publish those rules before you rely on the admin.
+
+   After the import works, the three data files above are still public copies
+   of your data. Replace them with empty lists so logged-out visitors cannot
+   read them.

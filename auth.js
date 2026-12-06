@@ -37,3 +37,5 @@ export const logIn = (email, password) => signInWithEmailAndPassword(auth, email
 export const resetPassword = email => sendPasswordResetEmail(auth, email);
 export const logOut = () => signOut(auth);
 export const onUser = cb => configured ? onAuthStateChanged(auth, cb) : cb(null);
+
+export { auth, db };

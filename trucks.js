@@ -16,6 +16,9 @@
 
   // Truck category pages: Status | Truck | Going to | Rate | Contact
   function fillCategory(type) {
+    return (root.dispatchLoad ? root.dispatchLoad(["trucks"]) : Promise.resolve()).then(function () { renderCategory(type); });
+  }
+  function renderCategory(type) {
     var rows = list(type), tb = document.querySelector(".tw tbody");
     var html = rows.map(function (t) {
       return '<tr><td>' + stat(t) + '</td><td class="g">' + esc(t.truck) + '</td><td>' + esc(t.going) + '</td><td>' + esc(t.rate) + '</td><td>' + contact(t) + '</td></tr>';

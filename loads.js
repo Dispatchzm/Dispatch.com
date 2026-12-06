@@ -1,6 +1,9 @@
 /* Builds the loads table from loads-data.js, plus search and payment sorting. */
 (function () {
   "use strict";
+  var loader = window.dispatchLoad ? window.dispatchLoad(["loads"]) : Promise.resolve();
+  loader.then(init);
+  function init() {
   var region = document.body.getAttribute("data-region");
   var tb = document.getElementById("tb"), box = document.getElementById("q"),
       sort = document.getElementById("psort"), nm = document.getElementById("nm");
@@ -56,4 +59,5 @@
   sort.addEventListener("change", order);
   box.addEventListener("input", apply);
   order();
+  }
 })();
