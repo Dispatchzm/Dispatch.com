@@ -156,6 +156,8 @@ footer{position:relative;z-index:1;text-align:center;color:#7c86a0;font-size:12p
           <svg viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.6-7.96A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9"/><path d="M12 12v8M9 15l3-3 3 3"/></svg>
           <div><b id="upT">Upload Insurance Document</b><small id="upS">PDF, JPG or PNG</small></div></div>
         <span class="fe" id="e-ins"></span></div>
+      <div><label class="l" for="plate"><svg viewBox="0 0 24 24"><rect x="2.5" y="7" width="19" height="10" rx="2"/><path d="M6 11h2M10 11h2M14 11h4M6 14h5"/></svg>Truck Number Plate <i>*</i></label>
+        <input class="in-f" id="plate" name="plate" autocomplete="off" autocapitalize="characters" placeholder="e.g. BAZ 5678"><span class="hint" id="plHint" hidden>More than one truck? List every plate, separated by commas.</span><span class="fe" id="e-plate"></span></div>
       <div><label class="l" for="trailer"><svg viewBox="0 0 24 24"><path d="M2 7h14v8H2zM16 10h3l3 3v2h-6z"/><circle cx="6" cy="17.5" r="2"/><circle cx="18" cy="17.5" r="2"/></svg>Trailer Number <i>*</i></label>
         <input class="in-f" id="trailer" name="trailer" autocomplete="off" placeholder="e.g. TR-001, or write none"><span class="hint" id="trHint" hidden>More than one truck? List every trailer number, separated by commas.</span><span class="fe" id="e-trailer"></span></div>
       <div><label class="l" for="ttype"><svg viewBox="0 0 24 24"><path d="M2 6h11v9H2zM13 9h4l3 3v3h-7z"/><circle cx="6.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/></svg>Type of Truck <i>*</i></label>
@@ -222,7 +224,7 @@ footer{position:relative;z-index:1;text-align:center;color:#7c86a0;font-size:12p
   /* ---------- trucks select ---------- */
   var tr = $("trucks");
   for (var n = 1; n <= 10; n++) { var o = document.createElement("option"); o.value = n; o.textContent = n + (n > 1 ? " Trucks" : " Truck"); tr.appendChild(o); }
-  tr.addEventListener("change", function () { $("trHint").hidden = +tr.value < 2; });
+  tr.addEventListener("change", function () { $("trHint").hidden = +tr.value < 2; $("plHint").hidden = +tr.value < 2; });
 
   /* ---------- insurance file ---------- */
   var file = null, up = $("up"), ins = $("ins");
@@ -238,11 +240,11 @@ footer{position:relative;z-index:1;text-align:center;color:#7c86a0;font-size:12p
   /* ---------- validation ---------- */
   function fail(k, msg) { $("e-" + k).textContent = msg; var el = k === "ins" ? up : $(k); el.classList.add("bad"); return false; }
   function clear(k) { $("e-" + k).textContent = ""; (k === "ins" ? up : $(k)).classList.remove("bad"); }
-  ["name", "phone", "email", "license", "passport", "nrc", "trailer", "ttype"].forEach(function (k) { $(k).addEventListener("input", function () { clear(k); }); });
+  ["name", "phone", "email", "license", "passport", "nrc", "plate", "trailer", "ttype"].forEach(function (k) { $(k).addEventListener("input", function () { clear(k); }); });
 
   function validate() {
     var bad = [], v = function (k) { return $(k).value.trim(); };
-    ["name", "phone", "email", "license", "passport", "nrc", "trailer", "ttype"].forEach(clear); clear("ins");
+    ["name", "phone", "email", "license", "passport", "nrc", "plate", "trailer", "ttype"].forEach(clear); clear("ins");
     if (!v("name")) bad.push(fail("name", "Enter the driver name.") || "name");
     if (v("phone").replace(/\D/g, "").length < 9) bad.push(fail("phone", "Enter a valid phone number.") || "phone");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v("email"))) bad.push(fail("email", "Enter a valid email address.") || "email");
@@ -250,6 +252,7 @@ footer{position:relative;z-index:1;text-align:center;color:#7c86a0;font-size:12p
     if (!v("passport")) bad.push(fail("passport", "Enter your passport number.") || "passport");
     if (!v("nrc")) bad.push(fail("nrc", "Enter your NRC number.") || "nrc");
     if (!file) bad.push(fail("ins", "Please upload your truck insurance.") || "ins");
+    if (!v("plate")) bad.push(fail("plate", "Enter the truck number plate.") || "plate");
     if (!v("trailer")) bad.push(fail("trailer", "Enter the trailer number, or write none.") || "trailer");
     if (!v("ttype")) bad.push(fail("ttype", "Enter the type of truck.") || "ttype");
     if (bad.length) { var first = bad[0] === "ins" ? up : $(bad[0]); first.scrollIntoView({ behavior: "smooth", block: "center" }); if (bad[0] !== "ins") first.focus(); }
@@ -267,7 +270,7 @@ footer{position:relative;z-index:1;text-align:center;color:#7c86a0;font-size:12p
       "\nDriver: " + v("name") + " (" + type + ")\nTrucks: " + tr.value +
       "\nPhone: " + v("phone") + "\nEmail: " + v("email") +
       "\nLicense No: " + v("license") + "\nPassport No: " + v("passport") + "\nNRC No: " + v("nrc") +
-      "\nTrailer No: " + v("trailer") + "\nType of truck: " + v("ttype") +
+      "\nTruck plate: " + v("plate") + "\nTrailer No: " + v("trailer") + "\nType of truck: " + v("ttype") +
       "\nInsurance: " + file.name + " (attached next)";
     $("ref").textContent = r;
     $("wa").href = "https://wa.me/" + WA + "?text=" + encodeURIComponent(m);

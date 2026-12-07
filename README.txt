@@ -23,7 +23,9 @@ DISPATCH WEBSITE - GITHUB PAGES UPLOAD
 
    Pages that need login: load-dispatch, loads-local, loads-outside, load-details,
    list-your-truck, truck-sourcing and all truck-*.html pages.
-   Open to everyone: index, news, maps, support, login, signup.
+   Open to everyone: index, news, maps, support, login, signup, add-load
+   (add-load is open so companies can post a load without an account;
+    drivers reach it from the Add Load tab on the Load Dispatch page).
    NOTE: this is a login gate, not a vault. The page files can still be read by a
    technical visitor, so do not put private data in them.
    To unlock a page, delete its two guard lines just before </head>
@@ -53,7 +55,8 @@ DISPATCH WEBSITE - GITHUB PAGES UPLOAD
 FILES
    index, news, maps, support, login, signup .. main pages
    load-dispatch, loads-local, loads-outside ... load pages (tables)
-   book-load ................................... booking form
+   book-load ................................... booking form (includes truck number plate)
+   add-load .................................... "Add Load" form: shippers send a load to your WhatsApp
    truck-*.html, list-your-truck ............... truck pages
    loads-data.js, loads.js, loads.css .......... loads tables (and shared dark styles)
    trucks-data.js, trucks.js .................... truck lists + sourcing filters
@@ -62,6 +65,7 @@ FILES
    auth.js, guard.js, firebase-config.js ....... login system
    images/dispatch-truck.jpg, logo.png ......... pictures
    data-source.js, site-data.js ................ lets the public pages read the database
+   loads-agent.js, submit-load.js .............. checks Add Load form entries and saves them for review
 
 6. ADMIN PANEL (separate website - see dispatch-admin.zip)
    The admin panel is NOT part of this site. It is its own website with its own
@@ -80,3 +84,11 @@ FILES
    After the import works, the three data files above are still public copies
    of your data. Replace them with empty lists so logged-out visitors cannot
    read them.
+
+LOADS AGENT / ADD LOAD FORM
+   The Add Load page now saves what a shipper sends into your database (as a draft
+   for you to review in the admin > Loads Agent, or live if you switched Auto upload
+   on there). It also keeps the WhatsApp button as a backup. If the database cannot
+   be reached, it falls back to WhatsApp only. You MUST publish the new Firestore
+   rules from the admin README (they allow strangers to add draft loads only, and
+   keep contact details private).
