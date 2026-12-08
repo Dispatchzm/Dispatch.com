@@ -10,22 +10,23 @@
 
   var ZM = ["Lusaka","Kafue","Chilanga","Chongwe","Mazabuka","Monze","Choma","Kalomo","Zimba","Livingstone","Sesheke","Senanga","Mongu","Kaoma","Mumbwa","Kapiri Mposhi","Kabwe","Mkushi","Serenje",
     "Ndola","Kitwe","Chingola","Mufulira","Luanshya","Chililabombwe","Solwezi","Kasama","Mansa","Kashikishi","Mpulungu","Mbala","Mpika","Chinsali","Isoka","Nakonde","Chipata","Katete","Petauke",
-    "Nyimba","Lundazi","Samfya","Kawambwa","Luwingu","Mwinilunga","Siavonga","Chirundu","Copperbelt","Macopolo","Linda"];
-  var BORDER = ["Kasumbalesa","Kazungula","Tunduma","Sakania"];
+    "Nyimba","Kapiri","Kalulushi","Chambishi","Mpongwe","Lufwanyama","Kansanshi","Lumwana","Lundazi","Samfya","Kawambwa","Luwingu","Mwinilunga","Siavonga","Chirundu","Copperbelt","Macopolo","Linda"];
+  var BORDER = ["Mokambo","Kasumbalesa","Kazungula","Tunduma","Sakania"];
   var FOREIGN = ["Harare","Bulawayo","Mutare","Beitbridge","Victoria Falls","Chitungwiza","Gweru","Masvingo","Mutoko","Balaka","Lilongwe","Blantyre","Mzuzu","Gaborone","Francistown","Kasane","Windhoek",
     "Walvis Bay","Johannesburg","Pretoria","Durban","Cape Town","Dar es Salaam","Dodoma","Mbeya","Lubumbashi","Kolwezi","Likasi","Maputo","Beira","Tete","Nacala","Luanda","Lobito"];
   var COUNTRIES = /\b(zimbabwe|malawi|botswana|namibia|south africa|tanzania|drc|d\.r\.c|congo|mozambique|angola)\b/i;
   var PLACES = ZM.concat(BORDER, FOREIGN);
   function esc(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
   var PLACE_RE_SRC = "\\b(" + PLACES.slice().sort(function (a, b) { return b.length - a.length; }).map(esc).join("|") + ")\\b";
-  var CANON = {}; PLACES.forEach(function (p) { CANON[p.toLowerCase()] = p; });
+  var CANON = {}; PLACES.forEach(function (p) { CANON[p.toLowerCase()] = p; }); CANON["kapiri"] = "Kapiri Mposhi";
+  var PLACE_ALT = PLACES.slice().sort(function (a, b) { return b.length - a.length; }).map(esc).join("|");
   var FOREIGN_SET = {}; FOREIGN.concat(BORDER).forEach(function (p) { FOREIGN_SET[p.toLowerCase()] = 1; });
 
   var CARGO = [[/cement/i, "Cement"], [/mealie\s*meal/i, "Mealie meal"], [/maize|\bcorn\b/i, "Maize"], [/fertili[sz]er/i, "Fertilizer"], [/\btiles?\b/i, "Tiles"], [/solar/i, "Solar panels"],
     [/drinks?\b|beverages?|\bbeer\b|\bsoda\b|juice/i, "Drinks"], [/sugar/i, "Sugar"], [/copper/i, "Copper"], [/cobalt/i, "Cobalt"], [/\bcoal\b/i, "Coal"], [/timber|\blogs\b/i, "Timber"],
     [/\bsand\b/i, "Sand"], [/stones?\b|aggregate|quarry/i, "Stone"], [/soya|\bsoy\b/i, "Soya"], [/wheat/i, "Wheat"], [/diesel|petrol|\bfuel\b/i, "Fuel"], [/steel|rebar|\biron\b/i, "Steel"],
     [/cooking\s*oil/i, "Cooking oil"], [/flour/i, "Flour"], [/\bsalt\b/i, "Salt"], [/tobacco/i, "Tobacco"], [/cotton/i, "Cotton"], [/groceries|fmcg/i, "Groceries"], [/furniture/i, "Furniture"],
-    [/bricks?\b/i, "Bricks"], [/\blime\b|gypsum/i, "Lime"], [/building\s*materials?/i, "Building materials"], [/general\s*(cargo|goods|load)/i, "General cargo"]];
+    [/bricks?\b/i, "Bricks"], [/gypsum/i, "Gypsum"], [/limestone/i, "Limestone"], [/\blime\b/i, "Lime"], [/clinker/i, "Clinker"], [/manganese/i, "Manganese"], [/sulph(ur|uric)/i, "Sulphur"], [/chemicals?/i, "Chemicals"], [/\bbran\b/i, "Bran"], [/building\s*materials?/i, "Building materials"], [/general\s*(cargo|goods|load)/i, "General cargo"]];
   var TRUCKS = [[/super\s?-?link/i, "Super Link"], [/tri-?\s?axle/i, "Triaxle"], [/\blink\b/i, "Link"], [/\bsemi\b/i, "Semi"], [/flat\s?-?beds?/i, "Flat bed"], [/tippers?/i, "Tipper"], [/tankers?/i, "Tanker"],
     [/reefer|refrigerat/i, "Reefer"], [/tautliner/i, "Tautliner"], [/low\s?-?bed/i, "Low bed"], [/rigid/i, "Rigid"], [/drop\s?-?side/i, "Dropside"], [/pan\s?trailer/i, "Pan trailer"],
     [/open\s?trailer/i, "Open trailer"], [/double\s?stance/i, "Double stance"], [/containers?\b/i, "Container"]];
@@ -85,8 +86,9 @@
     return out;
   }
   var CONNECT = /^\s*(?:(?:going|heading|moving|delivering|delivered|loading|offloading|goes|up)\s+)?(?:to|->|=>|\u2192|>|\u2013|\u2014|-|~|\/|towards|2)\s*$/i;
-  function placeLabel(p) { return p.name + (p.qual ? " (" + titleWords(p.qual) + ")" : ""); }
+  function placeLabel(p) { return p.name + (p.qual ? " (" + cap(p.qual) + ")" : ""); }
   function route(t) {
+    t = t.replace(new RegExp("\\bvia\\s+(?:" + PLACE_ALT + ")(?:\\s*\\([^)\\n]*\\))?", "gi"), " ");
     var lab = {};
     t.split("\n").forEach(function (line) {
       var a = /^\s*(?:from|loading(?:\s*point)?|load\s*from|origin|pick\s?-?up|collection)\s*[:=\-]\s*(.+)$/i.exec(line); if (a && !lab.from) lab.from = a[1];
@@ -113,8 +115,11 @@
     var n = [];
     if (/\b(urgent|asap)\b/i.test(t)) n.push("Urgent");
     if (/\bconfirmed\b/i.test(t)) n.push("Confirmed");
+    if (/\bloading\s+now\b/i.test(t)) n.push("Loading now");
     if (/\btarp(aulin)?s?\b/i.test(t)) n.push("Needs tarpaulin");
     if (/\b(loading|ready)\s+(today|tonight|tomorrow)\b/i.test(t)) n.push(cap(/\b(?:loading|ready)\s+(today|tonight|tomorrow)\b/i.exec(t)[0].toLowerCase()));
+    var v = new RegExp("\\bvia\\s+(" + PLACE_ALT + ")\\b", "i").exec(t) || /\bvia\s+([A-Za-z][A-Za-z' ]{1,24}?)(?=\s*(?:\n|,|\.|$|\d))/i.exec(t);
+    if (v) n.push("Via " + (CANON[v[1].toLowerCase()] || titleWords(v[1].trim())));
     return n.join(" \u00b7 ");
   }
   function trucksOf(t) {
@@ -151,7 +156,7 @@
     if (nm && !/^(me|us|now|on|at|the|for|today|anytime)$/i.test(nm[1].trim())) name = nm[1].trim();
     var foreign = false;
     if (COUNTRIES.test(t) || /\bUSD\b|\$/.test(t)) foreign = true;
-    if (rt.found) [rt.from, rt.to].forEach(function (s) { var p = findPlaces(s)[0]; if (p && FOREIGN_SET[p.name.toLowerCase()]) foreign = true; });
+    if (rt.found) [rt.from, rt.to].forEach(function (s) { var p = findPlaces(s)[0]; if (p && FOREIGN_SET[p.name.toLowerCase()] && !/zambia/i.test(p.qual)) foreign = true; });
     var region = foreign ? "outside" : "local";
     if (!rt.found) flags.push({ code: "route", msg: "Route (from/to) not found", critical: true });
     else if (rt.guessed) flags.push({ code: "guess", msg: "Places guessed, please check the route", critical: true });
@@ -162,10 +167,13 @@
     if (!payment) flags.push({ code: "pay", msg: "Payment terms not found", critical: false });
     if (!ph.phones.length && !opts.noPhone) flags.push({ code: "phone", msg: "No contact number found", critical: false });
     if (/(.)\1{9,}/.test(t)) flags.push({ code: "spam", msg: "Looks like spam", critical: true });
+    var variants = [], pm, PR = /(\d+(?:\.\d+)?)\s?(?:t|ton|tons|tonne|tonnes)\b\s*[:\-=@]?\s*(K|ZMW|ZK|\$)\s?(\d[\d,]*(?:\.\d+)?)(\s?k\b)?/gi;
+    while ((pm = PR.exec(t))) { var pv = parseFloat(pm[3].replace(/,/g, "")) * (pm[4] ? 1000 : 1); if (pv >= 100) variants.push({ tonnes: String(parseFloat(pm[1])), cur: pm[2] === "$" ? "$" : "K", v: pv }); }
+    var distinct = {}; variants = variants.filter(function (x) { if (distinct[x.tonnes]) return false; distinct[x.tonnes] = 1; return true; });
     var load = { region: region, cargo: cargo || "Not stated", tonnes: tonnes, truck: truck, from: rt.from, to: rt.to, payment: payment, totalLoads: totalLoads, rate: rate, note: notesOf(t),
       status: "Draft", posted: today(), source: opts.source || "agent", agentFlags: flags.map(function (f) { return f.msg; }) };
     var contact = { name: name, phone: ph.phones[0] || "", email: em ? em[0] : "", kind: "", raw: String(raw).trim().slice(0, 2500), source: opts.source || "agent" };
-    return { load: load, contact: contact, flags: flags, critical: flags.some(function (f) { return f.critical; }) };
+    return { load: load, contact: contact, flags: flags, critical: flags.some(function (f) { return f.critical; }), variants: variants.length >= 2 ? variants : null };
   }
 
   /* ---------- a pasted pile of text -> many loads ---------- */
@@ -180,14 +188,32 @@
       cur.push(line);
     });
     if (cur.length) blocks.push(cur);
-    return blocks.map(function (b) { return b.join("\n"); });
+    var texts = blocks.map(function (b) { return b.join("\n"); }), merged = [];
+    texts.forEach(function (b) {
+      var prev = merged.length ? merged[merged.length - 1] : null;
+      if (prev !== null && hasRoute(prev) && isDetailOnly(b)) merged[merged.length - 1] = prev + "\n" + b; else merged.push(b);
+    });
+    return merged;
+  }
+  function isDetailOnly(b) {
+    var t = clean(b);
+    if (hasRoute(t)) return false;
+    for (var i = 0; i < CARGO.length; i++) if (CARGO[i][0].test(t)) return false;        // a new cargo starts a new load
+    return takePhones(t).phones.length > 0 || !!paymentOf(t) || /^\s*[-\u2022*]?\s*(call|contact|whatsapp|wa|phone|tel|payment|pay|terms|rate|price|note|notes|urgent|truck|trucks)\b/im.test(t) ||
+      /^\s*(?:\d+(?:\.\d+)?\s?(?:t|ton|tons|tonne|tonnes)\s*)?(?:K|ZMW|\$)\s?\d/im.test(t);
   }
   function parseRaw(text) {
     var out = [], skipped = 0;
     splitBlocks(text).forEach(function (b) {
       var r = parseBlock(b);
       if (!hasRoute(b) && r.load.cargo === "Not stated" && !r.load.rate) { skipped++; return; }    // chat, greetings, not a load
-      out.push(r);
+      if (r.variants) {
+        r.variants.forEach(function (v) {
+          var c = JSON.parse(JSON.stringify(r)); c.load.tonnes = v.tonnes; c.load.rate = (v.cur === "$" ? "$" : "K") + fmt(v.v);
+          c.flags = c.flags.filter(function (f) { return f.code !== "rates" && f.code !== "size"; }); c.load.agentFlags = c.flags.map(function (f) { return f.msg; });
+          c.critical = c.flags.some(function (f) { return f.critical; }); c.variants = null; c.split = true; out.push(c);
+        });
+      } else out.push(r);
     });
     return { items: out, skipped: skipped };
   }
